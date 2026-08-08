@@ -83,7 +83,17 @@ Create a `.env` file in the root directory:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+
+# Optional overrides (see .env.example for defaults)
+GEMINI_MODEL_ID=gemini-2.0-flash
+DOCKER_TIMEOUT_SECONDS=20
+DOCKER_MEMORY_LIMIT=256m
+DOCKER_CPU_LIMIT=0.5
+AGENT_THROTTLE_SECONDS=10
+ALLOWED_ORIGINS=http://localhost:5173
 ```
+
+> ⚠️ **Security note:** never hardcode your API key in source files or commit `.env` to git. If a key is ever accidentally committed or pushed to a public repo, revoke it in [Google AI Studio](https://aistudio.google.com/apikey) immediately and issue a new one — treat it as compromised even after removing it from the code.
 
 ### 3. Backend Setup (Python)
 

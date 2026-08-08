@@ -1,11 +1,10 @@
 import os
-from google import genai
+from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-print("Available Flash models for your API key:")
-for model in client.models.list():
-    if "flash" in model.name.lower():
-        print(f" - {model.name}")
+print("Available models for your Groq API key:")
+for model in client.models.list().data:
+    print(f" - {model.id}")

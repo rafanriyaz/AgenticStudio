@@ -1,25 +1,37 @@
 import React, { useState } from 'react';
 
+// Configurable via VITE_API_URL in .env so this isn't hardcoded to localhost.
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 function App() {
   const [requirement, setRequirement] = useState('');
   const [status, setStatus] = useState('');
+  const [fallbackStages, setFallbackStages] = useState([]);
   const [files, setFiles] = useState({});
   const [loading, setLoading] = useState(false);
 
   const handleRunStudio = async () => {
     setLoading(true);
     setStatus('Initializing AI Agents... (Please wait 30-60 seconds for the Docker Sandbox)');
+    setFallbackStages([]);
     setFiles({});
 
     try {
-      const response = await fetch('http://localhost:8000/generate', {
+      const response = await fetch(`${API_URL}/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: requirement })
       });
 
       const data = await response.json();
+
+      if (!response.ok) {
+        setStatus(`Error: ${data.detail || 'Request failed.'}`);
+        return;
+      }
+
       setStatus(data.status);
+      setFallbackStages(data.fallback_stages || []);
       setFiles(data.files || {});
     } catch (error) {
       setStatus('Error: Connection timed out or backend failed.');
@@ -71,8 +83,14 @@ function App() {
 
       {/* Status Bar */}
       {status && (
-        <div style={{ padding: '1rem', marginBottom: '2rem', borderRadius: '8px', backgroundColor: '#f3f4f6', borderLeft: '4px solid #2563eb', fontSize: '1.1rem' }}>
+        <div style={{ padding: '1rem', marginBottom: '1rem', borderRadius: '8px', backgroundColor: '#f3f4f6', borderLeft: '4px solid #2563eb', fontSize: '1.1rem' }}>
           <strong>Status: </strong> {status}
+        </div>
+      )}
+
+      {fallbackStages.length > 0 && (
+        <div style={{ padding: '1rem', marginBottom: '2rem', borderRadius: '8px', backgroundColor: '#fffbeb', borderLeft: '4px solid #f59e0b', fontSize: '0.95rem' }}>
+          <strong>⚠️ Note:</strong> The Gemini API was rate-limited during this run, so these stages used placeholder output instead of a real model response: {fallbackStages.join(', ')}.
         </div>
       )}
 
